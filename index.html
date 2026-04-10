@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urban Dev Store PRO</title>
+
+<style>
+body{font-family:Arial;background:#0b0b0b;color:#fff;margin:0}
+header{padding:15px;background:#111;display:flex;justify-content:space-between;align-items:center}
+button{padding:10px;border:none;border-radius:8px;cursor:pointer}
+
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;padding:20px}
+.product{background:#151515;padding:15px;border-radius:10px;border:1px solid #222}
+.product h3{margin:5px 0}
+.product p{font-size:13px;opacity:.8}
+.price{color:#00ff88;font-weight:bold;margin:8px 0}
+.stars{color:gold}
+
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:#000a;display:none;justify-content:center;align-items:center}
+.modal-box{background:#111;padding:20px;border-radius:10px;width:320px}
+
+.login-box{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#111;padding:20px;border-radius:10px;display:none}
+
+.user-area{display:flex;gap:10px;align-items:center}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Urban Dev Store PRO</h2>
+<div class="user-area">
+<span id="user"></span>
+<button onclick="abrirLogin()">Login</button>
+<button onclick="verPedidos()">Pedidos</button>
+</div>
+</header>
+
+<div class="container" id="products"></div>
+
+<div class="modal" id="modal">
+ <div class="modal-box" id="modalContent"></div>
+</div>
+
+<div class="login-box" id="loginBox">
+<h3>Login</h3>
+<input id="email" placeholder="Email"><br><br>
+<input id="senha" placeholder="Senha" type="password"><br><br>
+<button onclick="login()">Entrar</button>
+</div>
+
+<script>
+let user = localStorage.getItem('user');
+if(user){document.getElementById('user').innerText='Olá, '+user}
+
+function abrirLogin(){document.getElementById('loginBox').style.display='block'}
+function login(){
+ let email=document.getElementById('email').value;
+ let senha=document.getElementById('senha').value;
+ if(email&&senha){localStorage.setItem('user',email);location.reload();}
+}
+
+const produtos=[
+ {nome:'Landing Page',preco:60,desc:'Página profissional para vendas',detalhe:'Inclui design moderno, responsivo e botão WhatsApp',avaliacao:'⭐⭐⭐⭐⭐'},
+ {nome:'Site Completo',preco:80,desc:'Site empresarial completo',detalhe:'Home, Sobre, Contato + SEO básico',avaliacao:'⭐⭐⭐⭐⭐'},
+ {nome:'Loja Online',preco:50,desc:'Loja com catálogo',detalhe:'Produtos + integração WhatsApp',avaliacao:'⭐⭐⭐⭐☆'},
+ {nome:'Sistema Login',preco:30,desc:'Sistema de usuários',detalhe:'Login + área restrita',avaliacao:'⭐⭐⭐⭐⭐'}
+];
+
+const container=document.getElementById('products');
+
+produtos.forEach((p,i)=>{
+ container.innerHTML+=`
+ <div class="product">
+ <h3>${p.nome}</h3>
+ <div class="stars">${p.avaliacao}</div>
+ <p>${p.desc}</p>
+ <div class="price">R$ ${p.preco}</div>
+ <button onclick="verDetalhe(${i})">Ver detalhes</button>
+ </div>`;
+});
+
+function verDetalhe(i){
+ let p=produtos[i];
+ document.getElementById('modal').style.display='flex';
+ document.getElementById('modalContent').innerHTML=`
+ <h2>${p.nome}</h2>
+ <p>${p.detalhe}</p>
+ <p><b>R$ ${p.preco}</b></p>
+ <button onclick="comprar(${i})">Comprar</button>`;
+}
+
+function comprar(i){
+ if(!localStorage.getItem('user')){alert('Faça login');return}
+
+ let pedidos=JSON.parse(localStorage.getItem('pedidos')||'[]');
+ pedidos.push(produtos[i].nome);
+ localStorage.setItem('pedidos',JSON.stringify(pedidos));
+
+ window.open('https://wa.me/5516997349123?text=Quero%20comprar%20'+produtos[i].nome,'_blank');
+ alert('Pedido registrado! Finalize no WhatsApp');
+}
+
+function verPedidos(){
+ let pedidos=JSON.parse(localStorage.getItem('pedidos')||'[]');
+ let lista=pedidos.map(p=>'<li>'+p+'</li>').join('');
+ document.getElementById('modal').style.display='flex';
+ document.getElementById('modalContent').innerHTML=`
+ <h2>Seus pedidos</h2>
+ <ul>${lista||'Nenhum pedido'}</ul>`;
+}
+
+</script>
+
+</body>
+</html>
